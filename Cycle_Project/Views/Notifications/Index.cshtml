@@ -1,0 +1,76 @@
+﻿@model IEnumerable<Cycle_Project.Models.Notification>
+
+<h2 style="text-align:center">🔔 Notifications</h2>
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI';
+        padding: 15px;
+    }
+
+    .card {
+        background: #111;
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+        border-left: 4px solid #333;
+        cursor: pointer;
+    }
+
+    .unread {
+        border-left-color: #fff;
+    }
+
+    .title {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .msg {
+        font-size: 0.85rem;
+        color: #ccc;
+        margin-top: 4px;
+    }
+
+    .time {
+        font-size: 0.7rem;
+        color: #777;
+        margin-top: 6px;
+    }
+</style>
+
+@if (Model.Any())
+{
+    foreach (var n in Model)
+    {
+        <div class="card @(n.IsRead != true ? "unread" : "")"
+             data-id="@n.NotificationId">
+
+            <div class="title">@n.Title</div>
+            <div class="msg">@n.Message</div>
+            <div class="time">
+                @n.CreatedDate
+            </div>
+        </div>
+    }
+}
+else
+{
+    <p style="text-align:center;color:#777">No notifications</p>
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $('.card.unread').click(function () {
+        let card = $(this);
+        let id = card.data('id');
+
+        $.post('/Notifications/MarkRead', { id: id }, function () {
+            card.removeClass('unread');
+            loadNotificationCount(); // refresh badge
+        });
+    });
+</script>

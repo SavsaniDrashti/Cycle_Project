@@ -1,0 +1,191 @@
+﻿@model Cycle_Project.Models.User
+
+@{
+    ViewBag.Title = "Register";
+}
+
+<style>
+    body {
+        background: radial-gradient(circle at top, #111 0%, #000 60%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .register-wrapper {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .register-card {
+        background: linear-gradient(180deg, #0f0f0f, #080808);
+        border-radius: 18px;
+        padding: 35px 30px;
+        width: 100%;
+        max-width: 520px;
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow:
+            0 20px 40px rgba(0,0,0,0.9),
+            inset 0 0 0 1px rgba(255,255,255,0.03);
+        animation: fadeIn 0.6s ease;
+    }
+
+    keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .register-card h2 {
+        color: #fff;
+        text-align: center;
+        margin-bottom: 8px;
+        letter-spacing: 0.5px;
+    }
+
+    .register-card p {
+        color: #999;
+        text-align: center;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+
+    .form-label {
+        color: #bbb;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: #fff;
+        height: 48px;
+        border-radius: 10px;
+        padding-left: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control::placeholder {
+        color: #666;
+    }
+
+    .form-control:focus {
+        background: rgba(255,255,255,0.05);
+        color: #fff;
+        border-color: #fff;
+        box-shadow: 0 0 0 2px rgba(255,255,255,0.15);
+    }
+
+    .btn-register {
+        background: #fff;
+        color: #000;
+        border-radius: 10px;
+        height: 48px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-register:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+        transform: translateY(-1px);
+    }
+
+    .text-link {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .text-link:hover {
+        text-decoration: underline;
+    }
+
+    .text-muted {
+        color: #777 !important;
+    }
+
+    .error-message {
+        color: #ff5c5c;
+        font-size: 14px;
+        margin-top: 12px;
+        text-align: center;
+    }
+
+    /* Mobile */
+    media (max-width: 576px) {
+        .register-card {
+            padding: 30px 22px;
+        }
+    }
+</style>
+
+<div class="register-wrapper">
+    <div class="register-card">
+
+        <h2>Register</h2>
+        <p>Create your account</p>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-6">
+                    @Html.LabelFor(m => m.FullName, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Full Name" })
+                </div>
+
+                <div class="col-12 col-md-6">
+                    @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Email" })
+                </div>
+
+                <div class="col-12 col-md-6">
+                    @Html.LabelFor(m => m.Password, new { @class = "form-label" })
+                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Password" })
+                </div>
+
+                <div class="col-12 col-md-6">
+                    @Html.LabelFor(m => m.Phone, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.Phone, new { @class = "form-control", placeholder = "Phone" })
+                </div>
+
+                <div class="col-12">
+                    @Html.LabelFor(m => m.Address, new { @class = "form-label" })
+                    @Html.TextBoxFor(m => m.Address, new { @class = "form-control", placeholder = "Address" })
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-register w-100 mt-4">
+                Create Account
+            </button>
+
+            if (ViewBag.Error != null)
+            {
+                <div class="error-message">@ViewBag.Error</div>
+            }
+        }
+
+        <div class="text-center mt-4">
+            <span class="text-muted">Already have an account?</span>
+            @Html.ActionLink("Login", "Login", null, new { @class = "text-link ms-1" })
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

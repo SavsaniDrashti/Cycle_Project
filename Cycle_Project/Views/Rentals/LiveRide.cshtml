@@ -1,0 +1,139 @@
+﻿@model Cycle_Project.Models.Rental
+@{
+    ViewBag.Title = "Live Ride";
+}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI',sans-serif;
+        margin: 0;
+        padding: 15px;
+    }
+
+    h2 {
+        text-align: center;
+        color: #00bfff;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    #map {
+        height: 500px;
+        border-radius: 12px;
+        border: 1px solid #333;
+        background: #111;
+    }
+
+    .text-center {
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .btn-danger {
+        display: inline-block;
+        padding: 10px 22px;
+        font-weight: 600;
+        border-radius: 50px;
+        background: #fff;
+        color: #000;
+        border: none;
+        cursor: pointer;
+        min-width: 140px;
+        transition: 0.3s;
+    }
+
+        .btn-danger:hover {
+            background: #000;
+            color: #fff;
+            border: 1px solid #fff;
+        }
+</style>
+
+<h2>🚴 Live Ride</h2>
+<div id="map"></div>
+<div class="text-center">
+    <button id="stopRideBtn" class="btn-danger">🛑 Stop Ride</button>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+let map, riderMarker, vendorMarker, routeLine, rideInterval;
+let riderPath = [], vendorPath = [];
+
+document.addEventListener("DOMContentLoaded", function() {
+    const rentalId = @Model.RentalId;
+    const cycleLat = @(@Model.Cycle.Latitude ?? 0);
+    const cycleLng = @(@Model.Cycle.Longitude ?? 0);
+
+    map = L.map('map').setView([cycleLat, cycleLng], 16);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'&copy; OpenStreetMap contributors' }).addTo(map);
+
+    vendorMarker = L.marker([cycleLat, cycleLng], { icon:L.icon({ iconUrl:'https://maps.google.com/mapfiles/ms/icons/red-dot.png', iconSize:[32,32], iconAnchor:[16,32] }) })
+        .addTo(map).bindPopup("Vendor (Cycle Location)");
+    vendorPath.push([cycleLat, cycleLng]);
+
+    if(navigator.geolocation){
+        navigator.geolocation.getCurrentPosition(pos=>{
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            riderMarker = L.marker([lat,lng], { icon:L.icon({ iconUrl:'https://maps.google.com/mapfiles/ms/icons/blue-dot.png', iconSize:[32,32], iconAnchor:[16,32] }) })
+                .addTo(map).bindPopup("You (Rider)");
+            riderPath.push([lat,lng]);
+            routeLine = L.polyline([vendorMarker.getLatLng(), riderMarker.getLatLng()], { color:'purple', weight:4 }).addTo(map);
+            map.setView([lat,lng],16);
+        });
+
+        rideInterval = setInterval(()=>{
+            navigator.geolocation.getCurrentPosition(pos=>{
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+
+                fetch('/Rentals/UpdateLocation', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({ rentalId:rentalId, lat:lat, lng:lng })
+                });
+
+                if(riderMarker){ riderMarker.setLatLng([lat,lng]); riderPath.push([lat,lng]); }
+                if(vendorMarker) updateRoute();
+            });
+        },3000);
+    }
+
+    function updateRoute(){
+        if(!riderMarker || !vendorMarker) return;
+        const latlngs = [vendorMarker.getLatLng(), riderMarker.getLatLng()];
+        if(!routeLine) routeLine = L.polyline(latlngs, { color:'purple', weight:4 }).addTo(map);
+        else routeLine.setLatLngs(latlngs);
+    }
+
+    document.getElementById('stopRideBtn').addEventListener('click', function(){
+        if(!riderMarker) return;
+
+        const endLat = riderMarker.getLatLng().lat;
+        const endLng = riderMarker.getLatLng().lng;
+
+        fetch('/Rentals/StopRide', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({ rentalId:rentalId, endLat:endLat, endLng:endLng })
+        })
+        .then(res=>res.json())
+        .then(data=>{
+            if(data.success){
+                clearInterval(rideInterval);
+                alert(`Ride Stopped!\nTotal Minutes: ${data.totalMinutes}\nSlot Minutes: ${data.slotMinutes}\nExtra Charge: ₹${data.extraCharge}\nRefund: ₹${data.refund}\nFinal Price: ₹${data.finalPrice}`);
+                window.location.href = `/Rentals/RideSummary/${rentalId}`;
+            } else {
+                alert("Error: " + data.message);
+            }
+        })
+        .catch(err=>{
+            console.error(err);
+            alert("Server error. Check console.");
+        });
+    });
+});
+</script>

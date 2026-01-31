@@ -1,0 +1,294 @@
+﻿@model IEnumerable<Cycle_Project.Models.Cycle>
+
+@{
+    ViewBag.Title = "Browse Cycles";
+    int? currentUserId = Session["UserId"] as int?;
+}
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+    }
+
+    h2 {
+        color: #fff;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 20px;
+        letter-spacing: 1px;
+    }
+
+    .nearby-btn {
+        background: #fff;
+        color: #000;
+        font-weight: 600;
+        border-radius: 30px;
+        padding: 10px 22px;
+        display: inline-block;
+        margin-bottom: 20px;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+    .nearby-btn:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    .cycle-list-item {
+        background: #111;
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #333;
+       
+    }
+
+ 
+    .cycle-details h5 {
+        color: #fff;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .cycle-details p {
+        color: #ccc;
+        margin-bottom: 4px;
+        font-size: 0.9rem;
+    }
+
+    .cycle-details b {
+        color: #fff;
+        font-size: 1.1rem;
+    }
+
+    .ride-status {
+        margin-top: 8px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        margin: 3px 4px 0 0;
+        font-weight: 600;
+        white-space: nowrap;
+        border: 1px solid #fff;
+        color: #fff;
+        background: transparent;
+    }
+
+    .available {
+        opacity: 0.9;
+    }
+
+    .approved {
+        background: #fff;
+        color: #000;
+    }
+
+    .pending {
+        opacity: 0.7;
+    }
+
+    .paid {
+        background: #fff;
+        color: #000;
+    }
+
+    .rejected {
+        opacity: 0.4;
+    }
+
+    .cycle-actions {
+        text-align: right;
+    }
+
+    .btn-view,
+    .btn-rent,
+    .btn-login {
+        border-radius: 25px;
+        padding: 6px 16px;
+        font-size: 0.85rem;
+        margin-left: 6px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view {
+        background: transparent;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    .btn-view:hover {
+        background: #fff;
+        color: #000;
+    }
+
+    .btn-rent {
+        background: #fff;
+        color: #000;
+        border: none;
+    }
+
+    .btn-rent:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    .btn-login {
+        background: transparent;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    .btn-login:hover {
+        background: #fff;
+        color: #000;
+    }
+
+    media (max-width: 768px) {
+        .cycle-list-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .cycle-actions {
+            margin-top: 12px;
+            width: 100%;
+            text-align: left;
+        }
+    }
+</style>
+
+<h2>🚲 Browse Cycles</h2>
+
+<div class="text-center">
+    <a href="/Map/UserMap" class="nearby-btn">
+        📍 Find Cycles Near Me
+    </a>
+</div>
+
+<div class="container mt-4">
+    @foreach (var cycle in Model)
+    {
+        var upcomingSlots = cycle.CycleAvailabilities
+            .Where(s => s.AvailableTo >= DateTime.Now)
+            .OrderBy(s => s.AvailableFrom)
+            .Take(3)
+            .ToList();
+
+        bool hasAvailableSlot = upcomingSlots.Any(s => !s.IsBooked.GetValueOrDefault());
+
+        <div class="cycle-list-item" data-cycle-id="@cycle.CycleId">
+
+            <div class="cycle-details">
+                <h5>@cycle.CycleName</h5>
+                <p>@cycle.CycleType</p>
+                <p><b>₹@cycle.PricePerHour / hour</b></p>
+
+                <div class="ride-status">
+                    @if (upcomingSlots.Any())
+                    {
+                        foreach (var slot in upcomingSlots)
+                        {
+                            var request = cycle.RentalRequests
+                                .FirstOrDefault(r => r.AvailabilityId == slot.AvailabilityId);
+
+                            string statusClass = !slot.IsBooked.GetValueOrDefault() ? "available" :
+                                                 request?.IsPaid == true ? "paid" :
+                                                 request?.VendorApproved == true ? "approved" :
+                                                 request?.VendorApproved == null ? "pending" : "rejected";
+
+                            string statusText = !slot.IsBooked.GetValueOrDefault() ? "Available" :
+                                                request?.IsPaid == true ? "Paid" :
+                                                request?.VendorApproved == true ? "Approved" :
+                                                request?.VendorApproved == null ? "Pending" : "Booked";
+
+                            <span class="status-badge @statusClass">
+                                @slot.AvailableFrom.ToString("dd MMM hh:mm tt")
+                                - @slot.AvailableTo.ToString("hh:mm tt")
+                                : @statusText
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="status-badge rejected">No upcoming slots</span>
+                    }
+                </div>
+            </div>
+
+            <div class="cycle-actions">
+                @Html.ActionLink("View Details", "Details", "BrowsedCycles",
+                    new { id = cycle.CycleId },
+                    new { @class = "btn btn-view btn-sm" })
+
+                @if (currentUserId != null && hasAvailableSlot)
+                {
+                    <a href="/Rentals/Rent?cycleId=@cycle.CycleId"
+                       class="btn btn-rent btn-sm">Rent Now</a>
+                }
+                else if (currentUserId == null)
+                {
+                    <a href="/Account/Login"
+                       class="btn btn-login btn-sm">Login</a>
+                }
+                else
+                {
+                    <span class="status-badge rejected">Fully Booked</span>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+const currentUserId = @currentUserId ?? 0;
+
+if (currentUserId !== 0) {
+    function updateRideStatuses() {
+        $.getJSON('/BrowsedCycles/GetUserRentalsStatus', { userId: currentUserId }, function (data) {
+
+            $('.btn-rent').prop('disabled', false).text('Rent Now');
+
+            data.forEach(rental => {
+                const cycleItem = $(`.cycle-list-item[data-cycle-id="${rental.CycleId}"]`);
+                const rideStatusContainer = cycleItem.find('.ride-status');
+
+                let badgeHtml = "";
+
+                if (rental.Status === "Ride Started") {
+                    badgeHtml = `<span class="status-badge approved">🚴 Ride In Progress</span>`;
+                    cycleItem.find('.btn-rent').prop('disabled', true).text('Ride In Progress');
+                }
+                else if (rental.Status === "Completed") {
+                    badgeHtml = `<span class="status-badge paid">
+                        ✅ Completed - ₹${rental.FinalPrice}
+                        ${rental.RefundAmount > 0 ? '| Refund: ₹' + rental.RefundAmount : ''}
+                    </span>`;
+                    cycleItem.find('.btn-rent').prop('disabled', true).text('Ride Completed');
+                }
+
+                rideStatusContainer.html(badgeHtml);
+            });
+        });
+    }
+
+    $(document).ready(function () {
+        updateRideStatuses();
+        setInterval(updateRideStatuses, 5000);
+    });
+}
+    </script>
+}

@@ -1,0 +1,154 @@
+﻿@model Cycle_Project.Models.Rental
+
+@{
+    ViewBag.Title = "Booking Successful";
+}
+
+<style>
+    body {
+        background: #000; /* Black background */
+        color: #fff; /* White text */
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 15px;
+    }
+
+    .card {
+        background: #111; /* Dark card */
+        border-radius: 18px;
+        padding: 25px;
+        max-width: 600px;
+        margin: 40px auto;
+        box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
+    }
+
+    h2 {
+        text-align: center;
+        font-weight: 700;
+        color: #fff; /* White for confirmation */
+        margin-bottom: 15px;
+    }
+
+    h4 {
+        margin-top: 20px;
+        margin-bottom: 15px;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        font-size: 0.95rem;
+    }
+
+    th, td {
+        padding: 10px 12px;
+        border: 1px solid #222;
+    }
+
+    th {
+        background: #111;
+        color: #ccc;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    td {
+        color: #fff;
+    }
+
+    .btn-success {
+        display: inline-block;
+        padding: 10px 22px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border-radius: 50px; /* Rounded like Rapido theme */
+        text-decoration: none;
+        background: #fff;
+        color: #000;
+        border: none;
+        text-align: center;
+        min-width: 140px;
+        transition: all 0.3s;
+        margin-top: 15px;
+    }
+
+    .btn-success:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    media (max-width: 768px) {
+        .card {
+            padding: 20px;
+            margin: 20px auto;
+        }
+
+        table th, table td {
+            padding: 8px 10px;
+        }
+
+        .btn-success {
+            width: 100%;
+            min-width: auto;
+        }
+    }
+
+    media (max-width: 480px) {
+        h2 {
+            font-size: 1.6rem;
+        }
+
+        table {
+            font-size: 0.85rem;
+        }
+
+        .btn-success {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+        }
+    }
+
+    .text-center {
+        text-align: center;
+        color: #ccc;
+        margin-bottom: 15px;
+    }
+</style>
+
+<div class="card">
+    <h2>✔ Booking Confirmed!</h2>
+    <p class="text-center">Your booking was completed successfully.</p>
+
+    <h4>Booking Details</h4>
+    <table>
+        <tr>
+            <th>Cycle</th>
+            <td>@Model.Cycle.CycleName</td>
+        </tr>
+        <tr>
+            <th>Total Amount</th>
+            <td>₹@Model.TotalAmount</td>
+        </tr>
+        <tr>
+            <th>Status</th>
+            <td>@Model.PaymentStatus</td>
+        </tr>
+        <tr>
+            <th>Booked At</th>
+            <td>@Model.CreatedDate?.ToString("dd MMM yyyy hh:mm tt")</td>
+        </tr>
+    </table>
+
+    @if (Model.StartTime == null)
+    {
+        <div class="text-center">
+            <a href="/Rentals/StartRide/@Model.RentalId" class="btn-success">
+                Start Ride
+            </a>
+        </div>
+    }
+</div>

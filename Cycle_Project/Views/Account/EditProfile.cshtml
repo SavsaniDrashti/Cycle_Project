@@ -1,0 +1,196 @@
+﻿@model Cycle_Project.Models.User
+
+<style>
+    body {
+        background: radial-gradient(circle at top, #111 0%, #000 60%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .edit-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .edit-card {
+        background: linear-gradient(180deg, #0f0f0f, #080808);
+        border-radius: 18px;
+        padding: 35px 30px;
+        width: 100%;
+        max-width: 450px;
+        border: 1px solid rgba(255,255,255,0.08);
+        box-shadow:
+            0 20px 40px rgba(0,0,0,0.9),
+            inset 0 0 0 1px rgba(255,255,255,0.03);
+        animation: fadeIn 0.6s ease;
+    }
+
+    keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .edit-card h4 {
+        color: #fff;
+        text-align: center;
+        margin-bottom: 25px;
+        letter-spacing: 0.5px;
+    }
+
+    .profile-preview {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #fff;
+        margin-bottom: 10px;
+    }
+
+    .upload-label {
+        display: block;
+        text-align: center;
+        font-size: 13px;
+        color: #aaa;
+        margin-bottom: 10px;
+    }
+
+    .form-label {
+        color: #bbb;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .form-control {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        background: rgba(255,255,255,0.05);
+        border-color: #fff;
+        color: #fff;
+        box-shadow: 0 0 0 2px rgba(255,255,255,0.15);
+    }
+
+    .btn-save {
+        background: #fff;
+        color: #000;
+        border-radius: 10px;
+        padding: 12px;
+        width: 100%;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-save:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+        transform: translateY(-1px);
+    }
+
+    /* Mobile */
+    media (max-width: 576px) {
+        .edit-card {
+            padding: 30px 22px;
+        }
+    }
+</style>
+
+<div class="edit-wrapper">
+    <div class="edit-card">
+
+        @using (Html.BeginForm("EditProfile", "Account", FormMethod.Post,
+            new { enctype = "multipart/form-data", id = "editProfileForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.UserId)
+
+            <h4>Edit Profile</h4>
+
+            <div class="text-center mb-3">
+                <img id="profilePreview"
+                     class="profile-preview"
+                     src="@(string.IsNullOrEmpty(Model.ProfileImage)
+                            ? Url.Content("~/Content/default-avatar.png")
+                            : Url.Content(Model.ProfileImage))" />
+            </div>
+
+            <span class="upload-label">Change Profile Photo</span>
+            <input type="file"
+                   name="ImageFile"
+                   class="form-control mb-3"
+                   accept="image/*"
+                   onchange="previewProfileImage(this);" />
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.FullName, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.FullName, new { @class = "form-control" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Phone, new { @class = "form-label" })
+                @Html.TextBoxFor(m => m.Phone, new { @class = "form-control" })
+            </div>
+
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Address, new { @class = "form-label" })
+                @Html.TextAreaFor(m => m.Address,
+                    new { @class = "form-control", rows = 3 })
+            </div>
+
+            <button type="submit" class="btn btn-save mt-3">
+                Save Changes
+            </button>
+        }
+
+    </div>
+</div>
+
+<script>
+    function previewProfileImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('profilePreview').src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    $("#editProfileForm").submit(function (e) {
+        e.preventDefault();
+        var formData = new FormData(this);
+
+        $.ajax({
+            url: '@Url.Action("EditProfile", "Account")',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function () {
+                alert("Profile updated successfully!");
+                if (window.opener) {
+                    window.opener.document.getElementById("profileImg").src =
+                        $("#profilePreview").attr("src");
+                }
+            },
+            error: function () {
+                alert("Error updating profile.");
+            }
+        });
+    });
+</script>

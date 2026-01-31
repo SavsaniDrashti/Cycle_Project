@@ -1,0 +1,27 @@
+﻿@model Cycle_Project.Models.Review
+
+<h2 class="text-info">⭐ Rate Your Ride</h2>
+
+<form method="post">
+    @Html.HiddenFor(m => m.RentalId)
+
+    <div class="mb-3">
+        <label>Rating</label>
+        <select name="Rating" class="form-control" required>
+            <option value="">-- Select --</option>
+            <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+            <option value="4">⭐⭐⭐⭐ Very Good</option>
+            <option value="3">⭐⭐⭐ Good</option>
+            <option value="2">⭐⭐ Poor</option>
+            <option value="1">⭐ Very Bad</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Comment</label>
+        <textarea name="Comment" class="form-control" rows="4"
+                  placeholder="Share your experience..."></textarea>
+    </div>
+
+    <button class="btn btn-success">Submit Review</button>
+</form>

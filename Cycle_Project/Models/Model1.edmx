@@ -1,0 +1,978 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="CycleOnRentDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="AdminCommission">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RentalId" Type="int" />
+          <Property Name="CommissionAmount" Type="decimal" Precision="10" Scale="2" />
+        </EntityType>
+        <EntityType Name="CycleAvailability">
+          <Key>
+            <PropertyRef Name="AvailabilityId" />
+          </Key>
+          <Property Name="AvailabilityId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CycleId" Type="int" Nullable="false" />
+          <Property Name="AvailableFrom" Type="datetime" Nullable="false" />
+          <Property Name="AvailableTo" Type="datetime" Nullable="false" />
+          <Property Name="IsBooked" Type="bit" />
+        </EntityType>
+        <EntityType Name="CycleBookings">
+          <Key>
+            <PropertyRef Name="BookingId" />
+          </Key>
+          <Property Name="BookingId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CycleId" Type="int" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="BookingFrom" Type="datetime" Nullable="false" />
+          <Property Name="BookingTo" Type="datetime" Nullable="false" />
+          <Property Name="IsPaid" Type="bit" />
+          <Property Name="PaymentMethod" Type="nvarchar" MaxLength="50" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Cycles">
+          <Key>
+            <PropertyRef Name="CycleId" />
+          </Key>
+          <Property Name="CycleId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="OwnerId" Type="int" Nullable="false" />
+          <Property Name="CycleName" Type="nvarchar" MaxLength="150" />
+          <Property Name="CycleType" Type="nvarchar" MaxLength="50" />
+          <Property Name="PricePerHour" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Description" Type="nvarchar(max)" />
+          <Property Name="ImagePath" Type="nvarchar" MaxLength="500" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="Latitude" Type="decimal" Precision="9" Scale="6" />
+          <Property Name="Longitude" Type="decimal" Precision="9" Scale="6" />
+        </EntityType>
+        <EntityType Name="Notifications">
+          <Key>
+            <PropertyRef Name="NotificationId" />
+          </Key>
+          <Property Name="NotificationId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="Title" Type="nvarchar" MaxLength="200" />
+          <Property Name="Message" Type="nvarchar(max)" />
+          <Property Name="IsRead" Type="bit" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Payments">
+          <Key>
+            <PropertyRef Name="PaymentId" />
+          </Key>
+          <Property Name="PaymentId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RentalId" Type="int" Nullable="false" />
+          <Property Name="Amount" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="Method" Type="nvarchar" MaxLength="50" />
+          <Property Name="TransactionId" Type="nvarchar" MaxLength="200" />
+          <Property Name="PaymentDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="RentalRequests">
+          <Key>
+            <PropertyRef Name="RequestId" />
+          </Key>
+          <Property Name="RequestId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CycleId" Type="int" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="AvailabilityId" Type="int" Nullable="false" />
+          <Property Name="RequestStatus" Type="nvarchar" MaxLength="20" />
+          <Property Name="RequestDate" Type="datetime" />
+          <Property Name="FromDate" Type="datetime" />
+          <Property Name="ToDate" Type="datetime" />
+          <Property Name="BookingFrom" Type="datetime" />
+          <Property Name="BookingTo" Type="datetime" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="VendorApproved" Type="bit" />
+          <Property Name="IsPaid" Type="bit" />
+        </EntityType>
+        <EntityType Name="Rentals">
+          <Key>
+            <PropertyRef Name="RentalId" />
+          </Key>
+          <Property Name="RentalId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="CycleId" Type="int" Nullable="false" />
+          <Property Name="RenterId" Type="int" Nullable="false" />
+          <Property Name="AvailabilityId" Type="int" Nullable="false" />
+          <Property Name="TotalAmount" Type="decimal" Precision="10" Scale="2" />
+          <Property Name="PaymentStatus" Type="nvarchar" MaxLength="50" />
+          <Property Name="Status" Type="nvarchar" MaxLength="50" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="PaymentMethod" Type="varchar" MaxLength="50" />
+          <Property Name="StartTime" Type="datetime" />
+          <Property Name="EndTime" Type="datetime" />
+          <Property Name="TotalMinutes" Type="int" />
+          <Property Name="FinalPrice" Type="decimal" Precision="18" Scale="2" />
+          <Property Name="CurrentLatitude" Type="decimal" Precision="9" Scale="6" />
+          <Property Name="CurrentLongitude" Type="decimal" Precision="9" Scale="6" />
+          <Property Name="LastLocationTime" Type="datetime" />
+          <Property Name="CurrentLat" Type="float" />
+          <Property Name="CurrentLng" Type="float" />
+        </EntityType>
+        <EntityType Name="Reviews">
+          <Key>
+            <PropertyRef Name="ReviewId" />
+          </Key>
+          <Property Name="ReviewId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RentalId" Type="int" Nullable="false" />
+          <Property Name="UserId" Type="int" Nullable="false" />
+          <Property Name="Rating" Type="int" />
+          <Property Name="Comment" Type="nvarchar(max)" />
+          <Property Name="CreatedDate" Type="datetime" />
+        </EntityType>
+        <EntityType Name="Users">
+          <Key>
+            <PropertyRef Name="UserId" />
+          </Key>
+          <Property Name="UserId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="FullName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Email" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Password" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Phone" Type="nvarchar" MaxLength="20" />
+          <Property Name="Address" Type="nvarchar" MaxLength="200" />
+          <Property Name="CreatedDate" Type="datetime" />
+          <Property Name="ProfileImage" Type="nvarchar" MaxLength="300" />
+        </EntityType>
+        <EntityType Name="Wallets">
+          <Key>
+            <PropertyRef Name="WalletId" />
+          </Key>
+          <Property Name="WalletId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserId" Type="int" />
+          <Property Name="Balance" Type="decimal" Precision="10" Scale="2" />
+        </EntityType>
+        <Association Name="FK__Notificat__UserI__04E4BC85">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="Notifications" Type="Self.Notifications" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Notifications">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Avail_Cycle">
+          <End Role="Cycles" Type="Self.Cycles" Multiplicity="1" />
+          <End Role="CycleAvailability" Type="Self.CycleAvailability" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="CycleAvailability">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Booking_Cycle">
+          <End Role="Cycles" Type="Self.Cycles" Multiplicity="1" />
+          <End Role="CycleBookings" Type="Self.CycleBookings" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="CycleBookings">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Booking_User">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="CycleBookings" Type="Self.CycleBookings" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="CycleBookings">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Cycles_Owner">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="Cycles" Type="Self.Cycles" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Cycles">
+              <PropertyRef Name="OwnerId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Payment_Rental">
+          <End Role="Rentals" Type="Self.Rentals" Multiplicity="1" />
+          <End Role="Payments" Type="Self.Payments" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Rentals">
+              <PropertyRef Name="RentalId" />
+            </Principal>
+            <Dependent Role="Payments">
+              <PropertyRef Name="RentalId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rental_Avail">
+          <End Role="CycleAvailability" Type="Self.CycleAvailability" Multiplicity="1" />
+          <End Role="Rentals" Type="Self.Rentals" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CycleAvailability">
+              <PropertyRef Name="AvailabilityId" />
+            </Principal>
+            <Dependent Role="Rentals">
+              <PropertyRef Name="AvailabilityId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rental_Cycle">
+          <End Role="Cycles" Type="Self.Cycles" Multiplicity="1" />
+          <End Role="Rentals" Type="Self.Rentals" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="Rentals">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rental_Renter">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="Rentals" Type="Self.Rentals" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Rentals">
+              <PropertyRef Name="RenterId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Review_Rental">
+          <End Role="Rentals" Type="Self.Rentals" Multiplicity="1" />
+          <End Role="Reviews" Type="Self.Reviews" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Rentals">
+              <PropertyRef Name="RentalId" />
+            </Principal>
+            <Dependent Role="Reviews">
+              <PropertyRef Name="RentalId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Review_User">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="Reviews" Type="Self.Reviews" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Reviews">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RR_Availability">
+          <End Role="CycleAvailability" Type="Self.CycleAvailability" Multiplicity="1" />
+          <End Role="RentalRequests" Type="Self.RentalRequests" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CycleAvailability">
+              <PropertyRef Name="AvailabilityId" />
+            </Principal>
+            <Dependent Role="RentalRequests">
+              <PropertyRef Name="AvailabilityId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RR_Cycle">
+          <End Role="Cycles" Type="Self.Cycles" Multiplicity="1" />
+          <End Role="RentalRequests" Type="Self.RentalRequests" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="RentalRequests">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RR_User">
+          <End Role="Users" Type="Self.Users" Multiplicity="1" />
+          <End Role="RentalRequests" Type="Self.RentalRequests" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="RentalRequests">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="CycleOnRentDBModelStoreContainer">
+          <EntitySet Name="AdminCommission" EntityType="Self.AdminCommission" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="CycleAvailability" EntityType="Self.CycleAvailability" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="CycleBookings" EntityType="Self.CycleBookings" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Cycles" EntityType="Self.Cycles" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Notifications" EntityType="Self.Notifications" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Payments" EntityType="Self.Payments" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="RentalRequests" EntityType="Self.RentalRequests" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Rentals" EntityType="Self.Rentals" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Reviews" EntityType="Self.Reviews" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Wallets" EntityType="Self.Wallets" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__Notificat__UserI__04E4BC85" Association="Self.FK__Notificat__UserI__04E4BC85">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Notifications" EntitySet="Notifications" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Avail_Cycle" Association="Self.FK_Avail_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="CycleAvailability" EntitySet="CycleAvailability" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Booking_Cycle" Association="Self.FK_Booking_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="CycleBookings" EntitySet="CycleBookings" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Booking_User" Association="Self.FK_Booking_User">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="CycleBookings" EntitySet="CycleBookings" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Cycles_Owner" Association="Self.FK_Cycles_Owner">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Cycles" EntitySet="Cycles" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Payment_Rental" Association="Self.FK_Payment_Rental">
+            <End Role="Rentals" EntitySet="Rentals" />
+            <End Role="Payments" EntitySet="Payments" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rental_Avail" Association="Self.FK_Rental_Avail">
+            <End Role="CycleAvailability" EntitySet="CycleAvailability" />
+            <End Role="Rentals" EntitySet="Rentals" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rental_Cycle" Association="Self.FK_Rental_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="Rentals" EntitySet="Rentals" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rental_Renter" Association="Self.FK_Rental_Renter">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Rentals" EntitySet="Rentals" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Review_Rental" Association="Self.FK_Review_Rental">
+            <End Role="Rentals" EntitySet="Rentals" />
+            <End Role="Reviews" EntitySet="Reviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Review_User" Association="Self.FK_Review_User">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Reviews" EntitySet="Reviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RR_Availability" Association="Self.FK_RR_Availability">
+            <End Role="CycleAvailability" EntitySet="CycleAvailability" />
+            <End Role="RentalRequests" EntitySet="RentalRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RR_Cycle" Association="Self.FK_RR_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="RentalRequests" EntitySet="RentalRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RR_User" Association="Self.FK_RR_User">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="RentalRequests" EntitySet="RentalRequests" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="CycleOnRentDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="AdminCommission">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RentalId" Type="Int32" />
+          <Property Name="CommissionAmount" Type="Decimal" Precision="10" Scale="2" />
+        </EntityType>
+        <EntityType Name="CycleAvailability">
+          <Key>
+            <PropertyRef Name="AvailabilityId" />
+          </Key>
+          <Property Name="AvailabilityId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CycleId" Type="Int32" Nullable="false" />
+          <Property Name="AvailableFrom" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="AvailableTo" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="IsBooked" Type="Boolean" />
+          <NavigationProperty Name="Cycle" Relationship="Self.FK_Avail_Cycle" FromRole="CycleAvailability" ToRole="Cycles" />
+          <NavigationProperty Name="Rentals" Relationship="Self.FK_Rental_Avail" FromRole="CycleAvailability" ToRole="Rentals" />
+          <NavigationProperty Name="RentalRequests" Relationship="Self.FK_RR_Availability" FromRole="CycleAvailability" ToRole="RentalRequests" />
+        </EntityType>
+        <EntityType Name="CycleBooking">
+          <Key>
+            <PropertyRef Name="BookingId" />
+          </Key>
+          <Property Name="BookingId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CycleId" Type="Int32" Nullable="false" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="BookingFrom" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="BookingTo" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="IsPaid" Type="Boolean" />
+          <Property Name="PaymentMethod" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Cycle" Relationship="Self.FK_Booking_Cycle" FromRole="CycleBookings" ToRole="Cycles" />
+          <NavigationProperty Name="User" Relationship="Self.FK_Booking_User" FromRole="CycleBookings" ToRole="Users" />
+        </EntityType>
+        <EntityType Name="Cycle">
+          <Key>
+            <PropertyRef Name="CycleId" />
+          </Key>
+          <Property Name="CycleId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="OwnerId" Type="Int32" Nullable="false" />
+          <Property Name="CycleName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="CycleType" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="PricePerHour" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="ImagePath" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="Latitude" Type="Decimal" Precision="9" Scale="6" />
+          <Property Name="Longitude" Type="Decimal" Precision="9" Scale="6" />
+          <NavigationProperty Name="CycleAvailabilities" Relationship="Self.FK_Avail_Cycle" FromRole="Cycles" ToRole="CycleAvailability" />
+          <NavigationProperty Name="CycleBookings" Relationship="Self.FK_Booking_Cycle" FromRole="Cycles" ToRole="CycleBookings" />
+          <NavigationProperty Name="User" Relationship="Self.FK_Cycles_Owner" FromRole="Cycles" ToRole="Users" />
+          <NavigationProperty Name="Rentals" Relationship="Self.FK_Rental_Cycle" FromRole="Cycles" ToRole="Rentals" />
+          <NavigationProperty Name="RentalRequests" Relationship="Self.FK_RR_Cycle" FromRole="Cycles" ToRole="RentalRequests" />
+        </EntityType>
+        <EntityType Name="Notification">
+          <Key>
+            <PropertyRef Name="NotificationId" />
+          </Key>
+          <Property Name="NotificationId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="Title" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="Message" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="IsRead" Type="Boolean" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="User" Relationship="Self.FK__Notificat__UserI__04E4BC85" FromRole="Notifications" ToRole="Users" />
+        </EntityType>
+        <EntityType Name="Payment">
+          <Key>
+            <PropertyRef Name="PaymentId" />
+          </Key>
+          <Property Name="PaymentId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RentalId" Type="Int32" Nullable="false" />
+          <Property Name="Amount" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="Method" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="TransactionId" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="PaymentDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Rental" Relationship="Self.FK_Payment_Rental" FromRole="Payments" ToRole="Rentals" />
+        </EntityType>
+        <EntityType Name="RentalRequest">
+          <Key>
+            <PropertyRef Name="RequestId" />
+          </Key>
+          <Property Name="RequestId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CycleId" Type="Int32" Nullable="false" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="AvailabilityId" Type="Int32" Nullable="false" />
+          <Property Name="RequestStatus" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="RequestDate" Type="DateTime" Precision="3" />
+          <Property Name="FromDate" Type="DateTime" Precision="3" />
+          <Property Name="ToDate" Type="DateTime" Precision="3" />
+          <Property Name="BookingFrom" Type="DateTime" Precision="3" />
+          <Property Name="BookingTo" Type="DateTime" Precision="3" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="VendorApproved" Type="Boolean" />
+          <Property Name="IsPaid" Type="Boolean" />
+          <NavigationProperty Name="CycleAvailability" Relationship="Self.FK_RR_Availability" FromRole="RentalRequests" ToRole="CycleAvailability" />
+          <NavigationProperty Name="Cycle" Relationship="Self.FK_RR_Cycle" FromRole="RentalRequests" ToRole="Cycles" />
+          <NavigationProperty Name="User" Relationship="Self.FK_RR_User" FromRole="RentalRequests" ToRole="Users" />
+        </EntityType>
+        <EntityType Name="Rental">
+          <Key>
+            <PropertyRef Name="RentalId" />
+          </Key>
+          <Property Name="RentalId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="CycleId" Type="Int32" Nullable="false" />
+          <Property Name="RenterId" Type="Int32" Nullable="false" />
+          <Property Name="AvailabilityId" Type="Int32" Nullable="false" />
+          <Property Name="TotalAmount" Type="Decimal" Precision="10" Scale="2" />
+          <Property Name="PaymentStatus" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="Status" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="PaymentMethod" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="StartTime" Type="DateTime" Precision="3" />
+          <Property Name="EndTime" Type="DateTime" Precision="3" />
+          <Property Name="TotalMinutes" Type="Int32" />
+          <Property Name="FinalPrice" Type="Decimal" Precision="18" Scale="2" />
+          <Property Name="CurrentLatitude" Type="Decimal" Precision="9" Scale="6" />
+          <Property Name="CurrentLongitude" Type="Decimal" Precision="9" Scale="6" />
+          <Property Name="LastLocationTime" Type="DateTime" Precision="3" />
+          <Property Name="CurrentLat" Type="Double" />
+          <Property Name="CurrentLng" Type="Double" />
+          <NavigationProperty Name="CycleAvailability" Relationship="Self.FK_Rental_Avail" FromRole="Rentals" ToRole="CycleAvailability" />
+          <NavigationProperty Name="Cycle" Relationship="Self.FK_Rental_Cycle" FromRole="Rentals" ToRole="Cycles" />
+          <NavigationProperty Name="Payments" Relationship="Self.FK_Payment_Rental" FromRole="Rentals" ToRole="Payments" />
+          <NavigationProperty Name="User" Relationship="Self.FK_Rental_Renter" FromRole="Rentals" ToRole="Users" />
+          <NavigationProperty Name="Reviews" Relationship="Self.FK_Review_Rental" FromRole="Rentals" ToRole="Reviews" />
+        </EntityType>
+        <EntityType Name="Review">
+          <Key>
+            <PropertyRef Name="ReviewId" />
+          </Key>
+          <Property Name="ReviewId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RentalId" Type="Int32" Nullable="false" />
+          <Property Name="UserId" Type="Int32" Nullable="false" />
+          <Property Name="Rating" Type="Int32" />
+          <Property Name="Comment" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="Rental" Relationship="Self.FK_Review_Rental" FromRole="Reviews" ToRole="Rentals" />
+          <NavigationProperty Name="User" Relationship="Self.FK_Review_User" FromRole="Reviews" ToRole="Users" />
+        </EntityType>
+        <EntityType Name="User">
+          <Key>
+            <PropertyRef Name="UserId" />
+          </Key>
+          <Property Name="UserId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="FullName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Email" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Password" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Phone" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="Address" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="CreatedDate" Type="DateTime" Precision="3" />
+          <Property Name="ProfileImage" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="CycleBookings" Relationship="Self.FK_Booking_User" FromRole="Users" ToRole="CycleBookings" />
+          <NavigationProperty Name="Cycles" Relationship="Self.FK_Cycles_Owner" FromRole="Users" ToRole="Cycles" />
+          <NavigationProperty Name="Notifications" Relationship="Self.FK__Notificat__UserI__04E4BC85" FromRole="Users" ToRole="Notifications" />
+          <NavigationProperty Name="RentalRequests" Relationship="Self.FK_RR_User" FromRole="Users" ToRole="RentalRequests" />
+          <NavigationProperty Name="Rentals" Relationship="Self.FK_Rental_Renter" FromRole="Users" ToRole="Rentals" />
+          <NavigationProperty Name="Reviews" Relationship="Self.FK_Review_User" FromRole="Users" ToRole="Reviews" />
+        </EntityType>
+        <EntityType Name="Wallet">
+          <Key>
+            <PropertyRef Name="WalletId" />
+          </Key>
+          <Property Name="WalletId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserId" Type="Int32" />
+          <Property Name="Balance" Type="Decimal" Precision="10" Scale="2" />
+        </EntityType>
+        <Association Name="FK_Avail_Cycle">
+          <End Role="Cycles" Type="Self.Cycle" Multiplicity="1" />
+          <End Role="CycleAvailability" Type="Self.CycleAvailability" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="CycleAvailability">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rental_Avail">
+          <End Role="CycleAvailability" Type="Self.CycleAvailability" Multiplicity="1" />
+          <End Role="Rentals" Type="Self.Rental" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CycleAvailability">
+              <PropertyRef Name="AvailabilityId" />
+            </Principal>
+            <Dependent Role="Rentals">
+              <PropertyRef Name="AvailabilityId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RR_Availability">
+          <End Role="CycleAvailability" Type="Self.CycleAvailability" Multiplicity="1" />
+          <End Role="RentalRequests" Type="Self.RentalRequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="CycleAvailability">
+              <PropertyRef Name="AvailabilityId" />
+            </Principal>
+            <Dependent Role="RentalRequests">
+              <PropertyRef Name="AvailabilityId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Booking_Cycle">
+          <End Role="Cycles" Type="Self.Cycle" Multiplicity="1" />
+          <End Role="CycleBookings" Type="Self.CycleBooking" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="CycleBookings">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Booking_User">
+          <End Role="Users" Type="Self.User" Multiplicity="1" />
+          <End Role="CycleBookings" Type="Self.CycleBooking" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="CycleBookings">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Cycles_Owner">
+          <End Role="Users" Type="Self.User" Multiplicity="1" />
+          <End Role="Cycles" Type="Self.Cycle" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Cycles">
+              <PropertyRef Name="OwnerId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rental_Cycle">
+          <End Role="Cycles" Type="Self.Cycle" Multiplicity="1" />
+          <End Role="Rentals" Type="Self.Rental" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="Rentals">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RR_Cycle">
+          <End Role="Cycles" Type="Self.Cycle" Multiplicity="1" />
+          <End Role="RentalRequests" Type="Self.RentalRequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Cycles">
+              <PropertyRef Name="CycleId" />
+            </Principal>
+            <Dependent Role="RentalRequests">
+              <PropertyRef Name="CycleId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK__Notificat__UserI__04E4BC85">
+          <End Role="Users" Type="Self.User" Multiplicity="1" />
+          <End Role="Notifications" Type="Self.Notification" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Notifications">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Payment_Rental">
+          <End Role="Rentals" Type="Self.Rental" Multiplicity="1" />
+          <End Role="Payments" Type="Self.Payment" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Rentals">
+              <PropertyRef Name="RentalId" />
+            </Principal>
+            <Dependent Role="Payments">
+              <PropertyRef Name="RentalId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_RR_User">
+          <End Role="Users" Type="Self.User" Multiplicity="1" />
+          <End Role="RentalRequests" Type="Self.RentalRequest" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="RentalRequests">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Rental_Renter">
+          <End Role="Users" Type="Self.User" Multiplicity="1" />
+          <End Role="Rentals" Type="Self.Rental" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Rentals">
+              <PropertyRef Name="RenterId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Review_Rental">
+          <End Role="Rentals" Type="Self.Rental" Multiplicity="1" />
+          <End Role="Reviews" Type="Self.Review" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Rentals">
+              <PropertyRef Name="RentalId" />
+            </Principal>
+            <Dependent Role="Reviews">
+              <PropertyRef Name="RentalId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Review_User">
+          <End Role="Users" Type="Self.User" Multiplicity="1" />
+          <End Role="Reviews" Type="Self.Review" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Users">
+              <PropertyRef Name="UserId" />
+            </Principal>
+            <Dependent Role="Reviews">
+              <PropertyRef Name="UserId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="CycleOnRentDBEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="AdminCommissions" EntityType="Self.AdminCommission" />
+          <EntitySet Name="CycleAvailabilities" EntityType="Self.CycleAvailability" />
+          <EntitySet Name="CycleBookings" EntityType="Self.CycleBooking" />
+          <EntitySet Name="Cycles" EntityType="Self.Cycle" />
+          <EntitySet Name="Notifications" EntityType="Self.Notification" />
+          <EntitySet Name="Payments" EntityType="Self.Payment" />
+          <EntitySet Name="RentalRequests" EntityType="Self.RentalRequest" />
+          <EntitySet Name="Rentals" EntityType="Self.Rental" />
+          <EntitySet Name="Reviews" EntityType="Self.Review" />
+          <EntitySet Name="Users" EntityType="Self.User" />
+          <EntitySet Name="Wallets" EntityType="Self.Wallet" />
+          <AssociationSet Name="FK_Avail_Cycle" Association="Self.FK_Avail_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="CycleAvailability" EntitySet="CycleAvailabilities" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rental_Avail" Association="Self.FK_Rental_Avail">
+            <End Role="CycleAvailability" EntitySet="CycleAvailabilities" />
+            <End Role="Rentals" EntitySet="Rentals" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RR_Availability" Association="Self.FK_RR_Availability">
+            <End Role="CycleAvailability" EntitySet="CycleAvailabilities" />
+            <End Role="RentalRequests" EntitySet="RentalRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Booking_Cycle" Association="Self.FK_Booking_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="CycleBookings" EntitySet="CycleBookings" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Booking_User" Association="Self.FK_Booking_User">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="CycleBookings" EntitySet="CycleBookings" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Cycles_Owner" Association="Self.FK_Cycles_Owner">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Cycles" EntitySet="Cycles" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rental_Cycle" Association="Self.FK_Rental_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="Rentals" EntitySet="Rentals" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RR_Cycle" Association="Self.FK_RR_Cycle">
+            <End Role="Cycles" EntitySet="Cycles" />
+            <End Role="RentalRequests" EntitySet="RentalRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK__Notificat__UserI__04E4BC85" Association="Self.FK__Notificat__UserI__04E4BC85">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Notifications" EntitySet="Notifications" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Payment_Rental" Association="Self.FK_Payment_Rental">
+            <End Role="Rentals" EntitySet="Rentals" />
+            <End Role="Payments" EntitySet="Payments" />
+          </AssociationSet>
+          <AssociationSet Name="FK_RR_User" Association="Self.FK_RR_User">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="RentalRequests" EntitySet="RentalRequests" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Rental_Renter" Association="Self.FK_Rental_Renter">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Rentals" EntitySet="Rentals" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Review_Rental" Association="Self.FK_Review_Rental">
+            <End Role="Rentals" EntitySet="Rentals" />
+            <End Role="Reviews" EntitySet="Reviews" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Review_User" Association="Self.FK_Review_User">
+            <End Role="Users" EntitySet="Users" />
+            <End Role="Reviews" EntitySet="Reviews" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="CycleOnRentDBModelStoreContainer" CdmEntityContainer="CycleOnRentDBEntities">
+          <EntitySetMapping Name="AdminCommissions">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.AdminCommission">
+              <MappingFragment StoreEntitySet="AdminCommission">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="RentalId" ColumnName="RentalId" />
+                <ScalarProperty Name="CommissionAmount" ColumnName="CommissionAmount" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CycleAvailabilities">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.CycleAvailability">
+              <MappingFragment StoreEntitySet="CycleAvailability">
+                <ScalarProperty Name="AvailabilityId" ColumnName="AvailabilityId" />
+                <ScalarProperty Name="CycleId" ColumnName="CycleId" />
+                <ScalarProperty Name="AvailableFrom" ColumnName="AvailableFrom" />
+                <ScalarProperty Name="AvailableTo" ColumnName="AvailableTo" />
+                <ScalarProperty Name="IsBooked" ColumnName="IsBooked" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CycleBookings">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.CycleBooking">
+              <MappingFragment StoreEntitySet="CycleBookings">
+                <ScalarProperty Name="BookingId" ColumnName="BookingId" />
+                <ScalarProperty Name="CycleId" ColumnName="CycleId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="BookingFrom" ColumnName="BookingFrom" />
+                <ScalarProperty Name="BookingTo" ColumnName="BookingTo" />
+                <ScalarProperty Name="IsPaid" ColumnName="IsPaid" />
+                <ScalarProperty Name="PaymentMethod" ColumnName="PaymentMethod" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Cycles">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.Cycle">
+              <MappingFragment StoreEntitySet="Cycles">
+                <ScalarProperty Name="CycleId" ColumnName="CycleId" />
+                <ScalarProperty Name="OwnerId" ColumnName="OwnerId" />
+                <ScalarProperty Name="CycleName" ColumnName="CycleName" />
+                <ScalarProperty Name="CycleType" ColumnName="CycleType" />
+                <ScalarProperty Name="PricePerHour" ColumnName="PricePerHour" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+                <ScalarProperty Name="ImagePath" ColumnName="ImagePath" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="Latitude" ColumnName="Latitude" />
+                <ScalarProperty Name="Longitude" ColumnName="Longitude" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Notifications">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.Notification">
+              <MappingFragment StoreEntitySet="Notifications">
+                <ScalarProperty Name="NotificationId" ColumnName="NotificationId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Title" ColumnName="Title" />
+                <ScalarProperty Name="Message" ColumnName="Message" />
+                <ScalarProperty Name="IsRead" ColumnName="IsRead" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Payments">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.Payment">
+              <MappingFragment StoreEntitySet="Payments">
+                <ScalarProperty Name="PaymentId" ColumnName="PaymentId" />
+                <ScalarProperty Name="RentalId" ColumnName="RentalId" />
+                <ScalarProperty Name="Amount" ColumnName="Amount" />
+                <ScalarProperty Name="Method" ColumnName="Method" />
+                <ScalarProperty Name="TransactionId" ColumnName="TransactionId" />
+                <ScalarProperty Name="PaymentDate" ColumnName="PaymentDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="RentalRequests">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.RentalRequest">
+              <MappingFragment StoreEntitySet="RentalRequests">
+                <ScalarProperty Name="RequestId" ColumnName="RequestId" />
+                <ScalarProperty Name="CycleId" ColumnName="CycleId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="AvailabilityId" ColumnName="AvailabilityId" />
+                <ScalarProperty Name="RequestStatus" ColumnName="RequestStatus" />
+                <ScalarProperty Name="RequestDate" ColumnName="RequestDate" />
+                <ScalarProperty Name="FromDate" ColumnName="FromDate" />
+                <ScalarProperty Name="ToDate" ColumnName="ToDate" />
+                <ScalarProperty Name="BookingFrom" ColumnName="BookingFrom" />
+                <ScalarProperty Name="BookingTo" ColumnName="BookingTo" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="VendorApproved" ColumnName="VendorApproved" />
+                <ScalarProperty Name="IsPaid" ColumnName="IsPaid" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Rentals">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.Rental">
+              <MappingFragment StoreEntitySet="Rentals">
+                <ScalarProperty Name="RentalId" ColumnName="RentalId" />
+                <ScalarProperty Name="CycleId" ColumnName="CycleId" />
+                <ScalarProperty Name="RenterId" ColumnName="RenterId" />
+                <ScalarProperty Name="AvailabilityId" ColumnName="AvailabilityId" />
+                <ScalarProperty Name="TotalAmount" ColumnName="TotalAmount" />
+                <ScalarProperty Name="PaymentStatus" ColumnName="PaymentStatus" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="PaymentMethod" ColumnName="PaymentMethod" />
+                <ScalarProperty Name="StartTime" ColumnName="StartTime" />
+                <ScalarProperty Name="EndTime" ColumnName="EndTime" />
+                <ScalarProperty Name="TotalMinutes" ColumnName="TotalMinutes" />
+                <ScalarProperty Name="FinalPrice" ColumnName="FinalPrice" />
+                <ScalarProperty Name="CurrentLatitude" ColumnName="CurrentLatitude" />
+                <ScalarProperty Name="CurrentLongitude" ColumnName="CurrentLongitude" />
+                <ScalarProperty Name="LastLocationTime" ColumnName="LastLocationTime" />
+                <ScalarProperty Name="CurrentLat" ColumnName="CurrentLat" />
+                <ScalarProperty Name="CurrentLng" ColumnName="CurrentLng" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Reviews">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.Review">
+              <MappingFragment StoreEntitySet="Reviews">
+                <ScalarProperty Name="ReviewId" ColumnName="ReviewId" />
+                <ScalarProperty Name="RentalId" ColumnName="RentalId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Rating" ColumnName="Rating" />
+                <ScalarProperty Name="Comment" ColumnName="Comment" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Users">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.User">
+              <MappingFragment StoreEntitySet="Users">
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="FullName" ColumnName="FullName" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="Password" ColumnName="Password" />
+                <ScalarProperty Name="Phone" ColumnName="Phone" />
+                <ScalarProperty Name="Address" ColumnName="Address" />
+                <ScalarProperty Name="CreatedDate" ColumnName="CreatedDate" />
+                <ScalarProperty Name="ProfileImage" ColumnName="ProfileImage" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Wallets">
+            <EntityTypeMapping TypeName="CycleOnRentDBModel.Wallet">
+              <MappingFragment StoreEntitySet="Wallets">
+                <ScalarProperty Name="WalletId" ColumnName="WalletId" />
+                <ScalarProperty Name="UserId" ColumnName="UserId" />
+                <ScalarProperty Name="Balance" ColumnName="Balance" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="true" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

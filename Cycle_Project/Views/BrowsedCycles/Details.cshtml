@@ -1,0 +1,248 @@
+﻿@model Cycle_Project.Models.Cycle
+
+@{
+    ViewBag.Title = "Cycle Details";
+    int? currentUserId = Session["UserId"] as int?;
+}
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 15px;
+    }
+
+    .details-wrapper {
+        max-width: 1100px;
+        margin: auto;
+    }
+
+    .cycle-title {
+        font-size: 2rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .details-card {
+        background: #111;
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .cycle-img {
+        width: 100%;
+        max-height: 320px;
+        object-fit: cover;
+        border-radius: 16px;
+        border: 1px solid #333;
+        flex: 1 1 320px;
+    }
+
+    .info-box {
+        flex: 1 1 320px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .price-tag {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 10px 0;
+    }
+
+    .desc {
+        color: #bbb;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+    }
+
+    hr {
+        border-color: #222;
+        margin: 15px 0;
+    }
+
+    .slot-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .slot-item {
+        background: #0d0d0d;
+        border: 1px solid #222;
+        border-radius: 16px;
+        padding: 12px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .slot-time {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .status-pill {
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1px solid #fff;
+        min-width: 90px;
+        text-align: center;
+    }
+
+    .available { background: #fff; color: #000; }
+    .pending   { background: #222; color: #fff; }
+    .approved  { background: #333; color: #fff; }
+    .paid      { background: #555; color: #fff; }
+    .booked    { background: #000; color: #777; border-color:#444; }
+
+    .action-btn {
+        border-radius: 999px;
+        padding: 9px 22px;
+        font-weight: 600;
+        border: 1px solid #fff;
+        background: #fff;
+        color: #000;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 0.85rem;
+        margin-left: 8px;
+    }
+
+    .action-btn:hover {
+        background: #000;
+        color: #fff;
+    }
+
+    media (max-width: 768px) {
+        .details-card {
+            flex-direction: column;
+        }
+
+        .slot-item {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin: 8px 0 0;
+            text-align: center;
+        }
+
+        .status-pill {
+            width: 100%;
+            margin-top: 6px;
+        }
+    }
+</style>
+
+<div class="details-wrapper">
+
+    <div class="cycle-title">🚲 @Model.CycleName</div>
+
+    <div class="details-card">
+
+        <!-- IMAGE -->
+        <img src="@(!string.IsNullOrEmpty(Model.ImagePath) ? Model.ImagePath : "/Content/default-cycle.png")"
+             onerror="this.src='/Content/default-cycle.png';"
+             class="cycle-img" />
+
+        <!-- INFO -->
+        <div class="info-box">
+
+            <h4>Type: @Model.CycleType</h4>
+            <div class="price-tag">₹@Model.PricePerHour / hour</div>
+            <div class="desc">@Model.Description</div>
+
+            <hr />
+
+            @if (!currentUserId.HasValue)
+            {
+                <span class="status-pill booked">Login to view slots</span>
+                <a href="/Account/Login" class="action-btn">Login</a>
+            }
+            else
+            {
+                <h5>Availability</h5>
+
+                <div class="slot-list">
+                    @foreach (var slot in Model.CycleAvailabilities.OrderBy(a => a.AvailableFrom))
+                    {
+                        var rental = Model.Rentals.FirstOrDefault(r => r.AvailabilityId == slot.AvailabilityId);
+                        var request = Model.RentalRequests.FirstOrDefault(r => r.AvailabilityId == slot.AvailabilityId);
+
+                        bool isMyBooking = rental != null && rental.RenterId == currentUserId;
+
+                        string status =
+                            !slot.IsBooked.GetValueOrDefault() ? "Available" :
+                            request?.IsPaid == true ? "Paid" :
+                            request?.VendorApproved == true ? "Approved" :
+                            request?.VendorApproved == null ? "Pending" : "Booked";
+
+                        string cls = status.ToLower();
+
+                        <div class="slot-item">
+                            <div class="slot-time">
+                                @slot.AvailableFrom.ToString("dd MMM hh:mm tt") -
+                                @slot.AvailableTo.ToString("hh:mm tt")
+                            </div>
+
+                            <div>
+                                <span class="status-pill @cls">@status</span>
+
+                                @if (isMyBooking)
+                                {
+                                    if (!(request?.IsPaid ?? false))
+                                    {
+                                        <a href="/Rentals/Payment?rentalId=@rental.RentalId"
+                                           class="action-btn">Pay</a>
+                                    }
+                                    else if (rental.Status == "Ride Started")
+                                    {
+                                        <!-- LIVE RIDE BUTTON -->
+                                        <a href="/Rentals/LiveRide/@rental.RentalId"
+                                           class="action-btn">Live Ride</a>
+                                    }
+                                    else if (rental.Status == "Completed")
+                                    {
+                                        <span class="status-pill paid">
+                                            Completed ₹@rental.FinalPrice
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <a href="/Rentals/StartRide?id=@rental.RentalId"
+                                           class="action-btn">Start Ride</a>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <hr />
+
+                if (Model.CycleAvailabilities.Any(a => !a.IsBooked.GetValueOrDefault()))
+                {
+                    <a href="/Rentals/Rent?cycleId=@Model.CycleId"
+                       class="action-btn">Rent Now</a>
+                }
+                else
+                {
+                    <span class="status-pill booked">Fully Booked</span>
+                }
+            }
+        </div>
+    </div>
+</div>

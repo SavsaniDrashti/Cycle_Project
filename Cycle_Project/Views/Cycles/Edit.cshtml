@@ -1,0 +1,189 @@
+﻿@model Cycle_Project.Models.Cycle
+
+@{
+    ViewBag.Title = "Edit";
+}
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        color: #fff;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    .form-card {
+        max-width: 850px;
+        margin: auto;
+        background: #111;
+        padding: 22px;
+        border-radius: 18px;
+        border: 1px solid #333;
+        box-shadow: 0 10px 30px rgba(255,255,255,0.05);
+    }
+
+    label {
+        font-size: 0.85rem;
+        color: #ccc;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-control {
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        color: #fff;
+        border-radius: 12px;
+        padding: 10px 12px;
+        transition: all 0.3s;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        border-color: #fff;
+        background-color: #1a1a1a;
+        box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        color: #fff;
+    }
+
+    #map {
+        border-radius: 12px;
+        border: 1px solid #333;
+        margin-bottom: 15px;
+        height: 400px;
+        width: 100%;
+    }
+
+    img {
+        border-radius: 12px;
+        border: 1px solid #333;
+    }
+
+    .btn-update {
+        background: #fff;
+        color: #000;
+        border: none;
+        border-radius: 30px;
+        font-weight: 700;
+        padding: 12px 28px;
+        width: 100%;
+        margin-top: 18px;
+        transition: all 0.3s;
+    }
+
+    .btn-update:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    small {
+        color: #777;
+    }
+
+    media(max-width: 768px) {
+        .form-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+<h2>Edit Cycle</h2>
+
+<div class="form-card">
+    @using (Html.BeginForm("Edit", "Cycles", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.CycleId)
+
+        <div class="form-group">
+            <label>Cycle Name</label>
+            @Html.TextBoxFor(m => m.CycleName, new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            <label>Cycle Type</label>
+            @Html.TextBoxFor(m => m.CycleType, new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            <label>Price Per Hour (₹)</label>
+            @Html.TextBoxFor(m => m.PricePerHour, new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 2 })
+        </div>
+
+        <div class="form-group">
+            <label>Latitude</label>
+            @Html.TextBoxFor(m => m.Latitude, new { @class = "form-control", id = "lat", @readonly = "readonly" })
+        </div>
+
+        <div class="form-group mb-2">
+            <label>Longitude</label>
+            @Html.TextBoxFor(m => m.Longitude, new { @class = "form-control", id = "lng", @readonly = "readonly" })
+        </div>
+
+        <div id="map"></div>
+
+        <div class="form-group">
+            <label>Current Image</label><br />
+            <img src="@(!string.IsNullOrEmpty(Model.ImagePath) ? Model.ImagePath : "/Content/default-cycle.png")"
+                 width="150" height="100" style="object-fit:cover;" />
+            <br /><br />
+            <label>Replace Image</label>
+            <input type="file" name="ImageFile" class="form-control" />
+            <small>Optional. Leave empty to keep existing image.</small>
+        </div>
+
+        <button class="btn-update">Update Cycle</button>
+    }
+</div>
+
+<!-- LEAFLET -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    let map, cycleMarker, radiusCircle;
+
+    function initMap() {
+        const lat = @Model.Latitude ?? 22.3072;
+        const lng = @Model.Longitude ?? 73.1812;
+
+        map = L.map('map').setView([lat, lng], 16);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        cycleMarker = L.marker([lat, lng], { draggable: true }).addTo(map).bindPopup("📍 Cycle Location").openPopup();
+        radiusCircle = L.circle([lat, lng], { radius: 2000, color: '#fff', fillOpacity: 0.05 }).addTo(map);
+
+        cycleMarker.on('dragend', function(e) {
+            const pos = e.target.getLatLng();
+            document.getElementById("lat").value = pos.lat;
+            document.getElementById("lng").value = pos.lng;
+            radiusCircle.setLatLng(pos);
+        });
+
+        map.on('click', function(e) {
+            const pos = e.latlng;
+            cycleMarker.setLatLng(pos);
+            radiusCircle.setLatLng(pos);
+            document.getElementById("lat").value = pos.lat;
+            document.getElementById("lng").value = pos.lng;
+        });
+    }
+
+    initMap();
+</script>

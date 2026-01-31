@@ -1,0 +1,181 @@
+﻿@{
+    ViewBag.Title = "Nearby Cycles";
+}
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .page-wrapper {
+        max-width: 1200px;
+        margin: auto;
+        padding: 16px;
+    }
+
+    .page-title {
+        text-align: center;
+        font-size: 1.9rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .map-card {
+        background: #111;
+        border-radius: 20px;
+        padding: 10px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.8);
+        border: 1px solid #222;
+    }
+
+    #map {
+        width: 100%;
+        height: 520px;
+        border-radius: 16px;
+        border: 1px solid #333;
+    }
+
+    .leaflet-popup-content-wrapper {
+        background: #000;
+        color: #fff;
+        border-radius: 14px;
+        border: 1px solid #333;
+    }
+
+    .leaflet-popup-tip {
+        background: #000;
+    }
+
+    .popup-btn {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 8px 14px;
+        background: #fff;
+        color: #000;
+        border-radius: 20px;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+
+        .popup-btn:hover {
+            background: #000;
+            color: #fff;
+            border: 1px solid #fff;
+        }
+</style>
+
+<div class="page-wrapper">
+    <div class="page-title">🚴 Nearby Cycles</div>
+
+    <div class="map-card">
+        <div id="map"></div>
+    </div>
+</div>
+
+<!-- ✅ LEAFLET CSS -->
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<!-- ✅ LEAFLET JS (MUST LOAD BEFORE YOUR SCRIPT) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    var map;
+    var userMarker;
+    var cycleMarkers = [];
+    var baseLat, baseLng;
+
+    function initMap() {
+
+        if (!navigator.geolocation) {
+            alert("Geolocation not supported.");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+
+                baseLat = position.coords.latitude;
+                baseLng = position.coords.longitude;
+
+                map = L.map('map').setView([baseLat, baseLng], 15);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19
+                }).addTo(map);
+
+                // USER LOCATION
+                userMarker = L.marker([baseLat, baseLng])
+                    .addTo(map)
+                    .bindPopup("📍 You are here")
+                    .openPopup();
+
+                // 2 KM RADIUS
+                L.circle([baseLat, baseLng], {
+                    radius: 2000,
+                    color: '#fff',
+                    fillOpacity: 0.05
+                }).addTo(map);
+
+                loadNearbyCycles(baseLat, baseLng);
+
+                setInterval(function () {
+                    loadNearbyCycles(baseLat, baseLng);
+                }, 10000);
+            },
+            function () {
+                alert("Location permission denied.");
+            }
+        );
+    }
+
+    function loadNearbyCycles(lat, lng) {
+
+        if (!map) return;
+
+        fetch('/Map/GetNearbyCycles?lat=' + lat + '&lng=' + lng)
+            .then(function (res) { return res.json(); })
+            .then(function (cycles) {
+
+                console.log(cycles);
+
+                cycleMarkers.forEach(function (m) {
+                    map.removeLayer(m);
+                });
+                cycleMarkers = [];
+
+                if (!cycles || cycles.length === 0) return;
+
+                cycles.forEach(function (c) {
+
+                    if (c.Lat == null || c.Lng == null) return;
+
+                    var marker = L.marker([c.Lat, c.Lng])
+                        .addTo(map)
+                        .bindPopup(
+                            "<b>" + c.CycleName + "</b><br/>" +
+                            "Vendor: " + c.VendorName + "<br/>" +
+                            "Distance: " + c.Distance.toFixed(2) + " km<br/>" +
+                            "<a href='/Rentals/Book/" + c.CycleId + "' class='popup-btn'>Rent Now</a>"
+                        );
+
+                    cycleMarkers.push(marker);
+                });
+            })
+            .catch(function (err) {
+                console.error("Map error:", err);
+            });
+    }
+
+    // ✅ Ensure everything is loaded
+    window.onload = function () {
+        if (typeof L === "undefined") {
+            alert("Leaflet failed to load. Check internet or CDN.");
+            return;
+        }
+        initMap();
+    };
+</script>

@@ -1,0 +1,125 @@
+﻿@model IEnumerable<Cycle_Project.Models.CycleAvailability>
+
+@{
+    var cycle = ViewBag.Cycle as Cycle_Project.Models.Cycle;
+    var cycleName = cycle != null ? cycle.CycleName : "Cycle";
+    ViewBag.Title = "Rent " + cycleName;
+}
+
+<style>
+    body {
+        background-color: #000; /* pure black */
+        color: #fff; /* white text */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        color: #fff;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-weight: 700;
+    }
+
+    .table {
+        background-color: #111;
+        color: #fff;
+    }
+
+        .table th {
+            background-color: #222;
+            color: #fff;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+    /* Rounded buttons like Edit/Add */
+    .btn-success, .btn-secondary {
+        border-radius: 50px; /* pill-shaped */
+        padding: 0.5rem 1.5rem;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .btn-success {
+        background-color: #fff;
+        color: #000;
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #000;
+            color: #fff;
+        }
+
+   
+
+       
+
+    .text-danger {
+        color: #ff4d4d;
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+
+    .card {
+        background-color: #111;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        margin: 0 auto 2rem;
+        max-width: 700px;
+    }
+
+    input[type="radio"] {
+        transform: scale(1.2);
+        cursor: pointer;
+    }
+</style>
+
+<div class="card">
+    <h2>Rent @cycleName</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <p class="text-danger">No available slots for this cycle.</p>
+        <a href="@Url.Action("Index", "BrowsedCycles")" class="btn btn-secondary w-100">Back</a>
+    }
+    else
+    {
+        using (Html.BeginForm("Rent", "Rentals", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.Hidden("cycleId", cycle?.CycleId)
+
+            <table class="table table-bordered mt-3">
+                <thead>
+                    <tr>
+                        <th>Select Slot</th>
+                        <th>From</th>
+                        <th>To</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var slot in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <input type="radio" name="availabilityId" value="@slot.AvailabilityId" required />
+                            </td>
+                            <td>@slot.AvailableFrom.ToString("dd MMM yyyy hh:mm tt")</td>
+                            <td>@slot.AvailableTo.ToString("dd MMM yyyy hh:mm tt")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="d-flex justify-content-between mt-3">
+                <input type="submit" class="btn btn-success" value="Book Now" />
+                <a href="@Url.Action("Index", "BrowsedCycles")" class="btn btn-secondary">Back</a>
+            </div>
+        }
+    }
+</div>

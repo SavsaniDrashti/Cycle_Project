@@ -1,0 +1,15 @@
+﻿@model Cycle_Project.Models.Rental
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Rental Details</h2>
+
+<p><b>Cycle:</b> @Model.Cycle.CycleName</p>
+<p><b>Total Amount:</b> ₹@Model.TotalAmount</p>
+<p><b>Payment Status:</b> @Model.PaymentStatus</p>
+<p><b>Status:</b> @Model.Status</p>
+<p><b>Created Date:</b> @Model.CreatedDate</p>
+
+<a href="/Rentals" class="btn btn-secondary">Back</a>

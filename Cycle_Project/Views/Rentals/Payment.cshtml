@@ -1,0 +1,86 @@
+﻿@model Cycle_Project.Models.Rental
+
+@{
+    ViewBag.Title = "Payment";
+}
+
+<style>
+    body {
+        background-color: #000; /* Black background */
+        color: #fff; /* White text */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        color: #00bfff; /* Accent color like Rapido */
+        margin-bottom: 2rem;
+        font-weight: 700;
+    }
+
+    .payment-card {
+        max-width: 500px;
+        margin: 0 auto;
+        background-color: #111; /* Dark card */
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+
+        .payment-card p,
+        .payment-card label {
+            margin-bottom: 1rem;
+        }
+
+        .payment-card select.form-control {
+            background-color: #222;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+        }
+
+            .payment-card select.form-control:focus {
+                outline: none;
+                box-shadow: 0 0 5px #00bfff;
+            }
+
+    .btn-success {
+        background-color: #fff;
+        color: #000;
+        border: none;
+        border-radius: 50px; /* Rounded pill shape */
+        padding: 0.5rem 1.5rem;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+        .btn-success:hover {
+            background-color: #e0e0e0;
+            color: #000;
+        }
+</style>
+
+<h2>Payment</h2>
+
+<div class="payment-card">
+    @using (Html.BeginForm("ConfirmPayment", "Rentals", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.RentalId)
+
+        <p><strong>Cycle:</strong> <span class="text-primary">@Model.Cycle.CycleName</span></p>
+        <p><strong>Total Amount:</strong> ₹@Model.TotalAmount</p>
+
+        <label for="paymentMethod">Select Payment Method</label>
+        <select id="paymentMethod" name="paymentMethod" class="form-control">
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+            <option value="Cash">Cash</option>
+        </select>
+
+        <div class="text-center mt-3">
+            <button type="submit" class="btn btn-success">Pay Now</button>
+        </div>
+    }
+</div>

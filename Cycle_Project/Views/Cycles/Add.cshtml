@@ -1,0 +1,197 @@
+﻿@model Cycle_Project.Models.Cycle
+
+@{
+    ViewBag.Title = "Add Cycle";
+}
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .form-card {
+        max-width: 850px;
+        margin: auto;
+        background: #111;
+        padding: 22px;
+        border-radius: 18px;
+        border: 1px solid #222;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    label {
+        font-size: 0.85rem;
+        color: #ccc;
+        margin-bottom: 4px;
+    }
+
+    .form-control {
+        background: #000;
+        border: 1px solid #333;
+        color: #fff;
+        border-radius: 12px;
+        padding: 10px;
+    }
+
+    .form-control:focus {
+        background: #000;
+        color: #fff;
+        border-color: #fff;
+        box-shadow: none;
+    }
+
+    .map-wrapper {
+        margin-top: 15px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #333;
+    }
+
+    .btn-save {
+        background: #fff;
+        color: #000;
+        border-radius: 30px;
+        padding: 10px 28px;
+        font-weight: 700;
+        border: none;
+        margin-top: 18px;
+        width: 100%;
+    }
+
+    .btn-save:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    small {
+        color: #777;
+    }
+
+    media(max-width:768px){
+        .form-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+<h2>🚲 Add New Cycle</h2>
+
+<div class="form-card">
+
+    @using (Html.BeginForm("Add", "Cycles", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken() <!-- Added anti-forgery token -->
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label>Cycle Name</label>
+                @Html.TextBoxFor(m => m.CycleName, new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-6">
+                <label>Cycle Type</label>
+                @Html.TextBoxFor(m => m.CycleType, new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-6">
+                <label>Price Per Hour (₹)</label>
+                @Html.TextBoxFor(m => m.PricePerHour, new { @class = "form-control" })
+            </div>
+
+            <div class="col-md-6">
+                <label>Description</label>
+                @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 2 })
+            </div>
+
+            <!-- LOCATION -->
+            <div class="col-md-6">
+                <label>Latitude</label>
+                @Html.TextBoxFor(m => m.Latitude, new { @class = "form-control", id = "lat", @readonly = "readonly" })
+            </div>
+
+            <div class="col-md-6">
+                <label>Longitude</label>
+                @Html.TextBoxFor(m => m.Longitude, new { @class = "form-control", id = "lng", @readonly = "readonly" })
+            </div>
+
+            <!-- MAP -->
+            <div class="col-12">
+                <div class="map-wrapper">
+                    <div id="map" style="height:420px;"></div>
+                </div>
+            </div>
+
+            <!-- IMAGE -->
+            <div class="col-12">
+                <label>Cycle Image</label>
+                <input type="file" name="ImageFile" class="form-control" />
+                <small>Optional. Default image will be used if not uploaded.</small>
+            </div>
+
+            <div class="col-12">
+                <button class="btn-save">Save Cycle</button>
+            </div>
+        </div>
+    }
+
+</div>
+
+<!-- LEAFLET -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+    let map, cycleMarker, radiusCircle;
+
+    function initMap() {
+        map = L.map('map').setView([0, 0], 16);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(updateLocation, locationError, {
+                enableHighAccuracy: true,
+                maximumAge: 0
+            });
+        }
+    }
+
+    function updateLocation(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        if (!cycleMarker) {
+            cycleMarker = L.marker([lat, lng]).addTo(map).bindPopup("📍 Cycle Location").openPopup();
+            radiusCircle = L.circle([lat, lng], {
+                radius: 2000,
+                color: '#fff',
+                fillOpacity: 0.05
+            }).addTo(map);
+        } else {
+            cycleMarker.setLatLng([lat, lng]);
+            radiusCircle.setLatLng([lat, lng]);
+        }
+
+        map.setView([lat, lng], 16);
+        document.getElementById("lat").value = lat;
+        document.getElementById("lng").value = lng;
+    }
+
+    function locationError(err) {
+        console.warn(err.message);
+    }
+
+    initMap();
+</script>

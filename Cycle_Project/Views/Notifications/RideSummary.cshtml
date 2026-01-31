@@ -1,0 +1,129 @@
+﻿@model Cycle_Project.Models.Rental
+
+<style>
+    body {
+        background-color: #000; /* Black background */
+        color: #fff; /* White text */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 2rem;
+        font-weight: 700;
+        color: #00bfff; /* Accent color like Rapido */
+    }
+
+    .ride-summary-card {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #111;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    }
+
+        .ride-summary-card h4,
+        .ride-summary-card h5 {
+            margin-bottom: 1rem;
+        }
+
+        .ride-summary-card hr {
+            border-color: #333;
+        }
+
+        .ride-summary-card p {
+            margin-bottom: 0.6rem;
+        }
+
+        .ride-summary-card .text-primary {
+            color: #00bfff;
+        }
+
+        .ride-summary-card .text-success {
+            color: #4caf50;
+        }
+
+        .ride-summary-card .text-danger {
+            color: #ff4d4d;
+        }
+
+    .btn-primary, .btn-warning {
+        border-radius: 50px; /* Rounded buttons */
+        padding: 0.5rem 1.5rem;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .btn-primary {
+        background-color: #00bfff;
+        color: #000;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #0095e0;
+            color: #fff;
+        }
+
+    .btn-warning {
+        background-color: #fff;
+        color: #000;
+        border: none;
+    }
+
+        .btn-warning:hover {
+            background-color: #e0e0e0;
+        }
+
+    .text-center.mt-3 {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<h2>🚴 Ride Summary</h2>
+
+<div class="ride-summary-card">
+    <h4>Cycle: <span class="text-primary">@Model.Cycle.CycleName</span></h4>
+    <h5>Rider: <span class="text-success">@Model.User.FullName</span></h5>
+
+    <hr />
+
+    <p><strong>Start Time:</strong> @Model.StartTime</p>
+    <p><strong>End Time:</strong> @Model.EndTime</p>
+    <p><strong>Total Minutes:</strong> @Model.TotalMinutes</p>
+
+    <hr />
+
+    <p><strong>Vendor Price per Hour:</strong> ₹@Model.Cycle.PricePerHour</p>
+    <p><strong>Hours Used:</strong> @Math.Ceiling((double)(Model.TotalMinutes ?? 0) / 60)</p>
+    <p><strong>Final Price:</strong> ₹@Model.FinalPrice</p>
+
+    <p><strong>Amount Paid:</strong> ₹@Model.TotalAmount</p>
+
+    @if (Model.RefundAmount > 0)
+    {
+        <p class="text-success"><strong>Refund to User:</strong> ₹@Model.RefundAmount</p>
+    }
+    else
+    {
+        <p class="text-danger"><strong>No Refund</strong></p>
+    }
+
+    <hr />
+    <p><strong>Ride Status:</strong> @Model.Status</p>
+
+    <div class="text-center mt-3">
+        <a href="/Home/Index" class="btn btn-primary">🏠 Go to Home</a>
+        @if (Model.Status == "Completed" && Model.TotalAmount > 0)
+        {
+            <a href="@Url.Action("AddReview", "Reviews", new { rentalId = Model.RentalId })"
+               class="btn btn-warning">
+                ⭐ Add Review
+            </a>
+        }
+    </div>
+</div>

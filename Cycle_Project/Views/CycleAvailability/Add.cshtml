@@ -1,0 +1,105 @@
+﻿@model Cycle_Project.Models.CycleAvailability
+
+@{
+    ViewBag.Title = "Add Availability";
+}
+
+<style>
+    body {
+        background: #000;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #fff;
+    }
+
+    h2 {
+        text-align: center;
+        color: #fff;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+    .form-card {
+        background: #111;
+        border: 1px solid #333;
+        border-radius: 18px;
+        padding: 2rem;
+        max-width: 500px;
+        margin: 0 auto;
+        box-shadow: 0 10px 25px rgba(255,255,255,0.05);
+    }
+
+    .form-card label {
+        font-size: 0.85rem;
+        color: #ccc;
+        margin-bottom: 6px;
+        display: block;
+        font-weight: 600;
+    }
+
+    .form-card .form-control {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        color: #fff;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 1rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-card .form-control:focus {
+        border-color: #fff;
+        box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        background: #1a1a1a;
+        color: #fff;
+    }
+
+    .btn-add {
+        background: #fff;
+        color: #000;
+        font-weight: 700;
+        border-radius: 30px;
+        width: 100%;
+        padding: 12px 0;
+        font-size: 1.1rem;
+        border: none;
+        margin-top: 18px;
+        transition: all 0.3s;
+    }
+
+    .btn-add:hover {
+        background: #000;
+        color: #fff;
+        border: 1px solid #fff;
+    }
+
+    media(max-width: 768px) {
+        .form-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+<h2>Add Availability for @ViewBag.CycleName</h2>
+
+<div class="form-card">
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.CycleId)
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.AvailableFrom)
+            @Html.TextBoxFor(m => m.AvailableFrom, "{0:yyyy-MM-ddTHH:mm}", new { @class = "form-control", type = "datetime-local" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.AvailableTo)
+            @Html.TextBoxFor(m => m.AvailableTo, "{0:yyyy-MM-ddTHH:mm}", new { @class = "form-control", type = "datetime-local" })
+        </div>
+
+        <button type="submit" class="btn-add">Add Availability</button>
+    }
+</div>

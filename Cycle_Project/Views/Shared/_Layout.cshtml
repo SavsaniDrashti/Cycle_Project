@@ -1,0 +1,330 @@
+﻿@{
+    string currentController = ViewContext.RouteData.Values["controller"].ToString();
+    string currentAction = ViewContext.RouteData.Values["action"].ToString();
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - CycleOnRent</title>
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+
+    <style>
+        body {
+            background: radial-gradient(circle at top, #111 0%, #000 60%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(10,10,10,0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+        }
+
+        .navbar-brand {
+            color: #fff !important;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-link {
+            color: #bbb !important;
+            position: relative;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .nav-link:hover {
+                color: #fff !important;
+            }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                background: #fff;
+                bottom: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                transition: width 0.3s ease;
+            }
+
+            .nav-link:hover::after,
+            .nav-link.active::after {
+                width: 60%;
+            }
+
+            .nav-link.active {
+                color: #fff !important;
+            }
+
+        /* AVATAR */
+        .avatar-img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff;
+            margin-right: 8px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .avatar-img:hover {
+                transform: scale(1.08);
+                box-shadow: 0 0 10px rgba(255,255,255,0.4);
+            }
+
+        /* DROPDOWN */
+        .dropdown-menu {
+            background: #0f0f0f;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.8);
+        }
+
+        .dropdown-item {
+            color: #ccc !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+            .dropdown-item:hover {
+                background: rgba(255,255,255,0.08);
+                color: #fff !important;
+            }
+
+        .dropdown-divider {
+            border-color: rgba(255,255,255,0.08);
+        }
+
+        /* PAGE CONTENT */
+        .page-container {
+            margin-top: 30px;
+            min-height: calc(100vh - 140px);
+        }
+
+        footer {
+            color: #777;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size: 14px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+
+            <!-- BRAND -->
+            @Html.ActionLink("Wheelie", "Index", "BrowsedCycles", null, new { @class = "navbar-brand" })
+
+            <!-- TOGGLER -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <!-- LEFT -->
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link @(currentController == "BrowsedCycles" ? "active" : "")"
+                           href="@Url.Action("Index", "BrowsedCycles")">
+                            Browse Cycles
+                        </a>
+                    </li>
+
+                    @if (Session["UserId"] != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Cycles" ? "active" : "")"
+                               href="@Url.Action("MyCycles", "Cycles")">
+                                My Cycles
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Cycles" ? "active" : "")"
+                               href="@Url.Action("History", "Rentals")">
+                                History
+                            </a>
+                        </li>
+                        <li class="nav-item" style="position:relative;">
+                            <a class="nav-link @(currentController == "Notifications" ? "active" : "")"
+                               href="@Url.Action("Index", "Notifications")">
+
+                                🔔
+
+                                <!-- Unread badge -->
+                                <span id="notifyCount"
+                                      style="display:none;
+                     position:absolute;
+                     top:2px;
+                     right:-6px;
+                     background:#fff;
+                     color:#000;
+                     border-radius:50%;
+                     font-size:10px;
+                     padding:2px 6px;
+                     font-weight:700;">
+                                </span>
+                            </a>
+                        </li>
+
+                    }
+                </ul>
+
+                <!-- RIGHT -->
+                <ul class="navbar-nav ms-auto">
+                    @if (Session["UserId"] != null)
+                    {
+                       
+
+
+                        <!-- Profile Dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center"
+                               href="#" role="button" data-bs-toggle="dropdown">
+
+                                <img src="@(!string.IsNullOrEmpty(Session["ProfileImage"]?.ToString())
+                    ? Url.Content(Session["ProfileImage"].ToString())
+                    : Url.Content("~/Content/default-avatar.png"))"
+                                     class="avatar-img"
+                                     onerror="this.src='/Content/default-avatar.png';" />
+
+                                <span class="fw-semibold text-white">@Session["UserName"]</span>
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    @Html.ActionLink("My Profile", "Profile", "Account", null,
+                                        new { @class = "dropdown-item" })
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    @Html.ActionLink("Logout", "Logout", "Account", null,
+                                        new { @class = "dropdown-item text-danger fw-semibold" })
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(currentAction == "Register" ? "active" : "")"
+                               href="@Url.Action("Register", "Account")">
+                                Register
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(currentAction == "Login" ? "active" : "")"
+                               href="@Url.Action("Login", "Account")">
+                                Login
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- PAGE BODY -->
+    <div class="container page-container">
+        @RenderBody()
+
+        <footer class="text-center py-3 mt-4">
+            <p class="mb-0">&copy; @DateTime.Now.Year - CycleOnRent</p>
+        </footer>
+    </div>
+
+    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+    <script>
+        function loadNotificationCount() {
+            $.get('/Notifications/UnreadCount', function (count) {
+                if (count > 0) {
+                    $('#notifyCount').text(count).show();
+                } else {
+                    $('#notifyCount').hide();
+                }
+            });
+        }
+
+        // Load when page loads
+        loadNotificationCount();
+
+        // Auto refresh every 10 sec
+        setInterval(loadNotificationCount, 10000);
+    </script>
+    <script>
+        let lastNotificationId = 0; // keep track of latest notification
+
+        function checkNewNotifications() {
+            $.get('/Notifications/LatestNotification', function (data) {
+                if (data && data.NotificationId > lastNotificationId) {
+                    lastNotificationId = data.NotificationId;
+
+                    // Update unread count
+                    loadNotificationCount();
+
+                    // Show SweetAlert popup
+                    Swal.fire({
+                        title: data.Title,
+                        text: data.Message,
+                        icon: 'info',
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 5000,
+                        timerProgressBar: true,
+                        background: '#111',
+                        color: '#fff'
+                    });
+                }
+            });
+        }
+
+        // Check every 10 seconds
+        setInterval(checkNewNotifications, 10000);
+    </script>
+    <script>
+        function loadWalletBalance() {
+            $.get('/Wallet/GetBalance', function (data) {
+                $('#walletBalance').text(data.balance.toFixed(2));
+            });
+        }
+
+        // Load when page loads
+        loadWalletBalance();
+
+        // Refresh every 10 seconds
+        setInterval(loadWalletBalance, 10000);
+    </script>
+
+
+</body>
+</html>

@@ -1,0 +1,309 @@
+﻿@model IEnumerable<Cycle_Project.Models.Cycle>
+
+@{
+    ViewBag.Title = "My Cycles";
+}
+
+<style>
+    body {
+        background: #000;
+        color: #fff;
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0 15px;
+    }
+
+    h2 {
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .add-cycle-btn {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .btn-gradient {
+        background: #fff;
+        color: #000;
+        border-radius: 24px;
+        padding: 8px 18px;
+        font-weight: 600;
+        border: none;
+        font-size: 0.9rem;
+        min-width: 90px;
+    }
+
+        .btn-gradient:hover {
+            background: #000;
+            color: #fff;
+            border: 1px solid #fff;
+        }
+
+    .cycle-card {
+        background: #111;
+        border-radius: 18px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 16px;
+        padding: 14px;
+        border: 1px solid #222;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+        flex-wrap: wrap;
+    }
+
+    .cycle-image {
+        width: 220px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid #333;
+        flex-shrink: 0;
+    }
+
+    .cycle-details {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .cycle-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .cycle-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .cycle-price {
+        font-weight: 700;
+        margin-top: 5px;
+    }
+
+    .cycle-type {
+        color: #aaa;
+        font-size: 0.85rem;
+        margin-top: 4px;
+    }
+
+    .cycle-description {
+        margin: 6px 0 10px;
+        color: #ccc;
+        font-size: 0.9rem;
+    }
+
+    .cycle-actions {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+        .cycle-actions .btn {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+            min-width: 90px;
+        }
+
+    .status-badge {
+        display: inline-block;
+        margin: 4px 6px 0 0;
+        font-size: 0.75rem;
+    }
+
+    .status-available {
+        color: #0f0;
+    }
+
+    .status-approved {
+        color: #0ff;
+    }
+
+    .status-paid {
+        color: #fff;
+    }
+
+    .status-pending {
+        color: #ff0;
+    }
+
+    .status-rejected {
+        color: #f00;
+    }
+
+    /* Mobile Responsive */
+    media(max-width:768px) {
+        .cycle-card
+
+    {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .cycle-image {
+        width: 100%;
+        height: 180px;
+    }
+
+    .cycle-header {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .cycle-price {
+        margin-top: 4px;
+    }
+
+    .cycle-actions {
+        justify-content: center;
+    }
+
+    .cycle-details {
+        min-width: auto;
+    }
+
+    }
+
+    media(max-width:480px) {
+        .btn-gradient, .cycle-actions .btn
+
+    {
+        font-size: 0.75rem;
+        padding: 5px 10px;
+        min-width: 80px;
+    }
+    }
+</style>
+
+<h2>🚲 My Cycles</h2>
+
+<div class="add-cycle-btn">
+    @Html.ActionLink("➕ Add New Cycle", "Add", "Cycles", null, new { @class = "btn btn-gradient" })
+</div>
+
+@foreach (var c in Model)
+{
+    var activeRental = c.Rentals.FirstOrDefault(r => r.Status == "Started");
+
+    <div class="cycle-card">
+
+        <img src="@c.ImagePath"
+             class="cycle-image"
+             onerror="this.src='/Content/default-cycle.png';" />
+
+        <div class="cycle-details">
+
+            <div class="cycle-header">
+                <span class="cycle-title">@c.CycleName</span>
+                <span class="cycle-price">₹@c.PricePerHour / hr</span>
+            </div>
+
+            <div class="cycle-type">@c.CycleType</div>
+            <div class="cycle-description">@c.Description</div>
+
+            <!-- Ride Actions -->
+            <div class="cycle-actions">
+                @if (activeRental != null)
+                {
+                    <a href="/Rentals/LiveRide/@activeRental.RentalId" class="btn btn-danger btn-sm">Live Ride</a>
+                    @Html.ActionLink("Map", "UserMap", "Map", new { rentalId = activeRental.RentalId }, new { @class = "btn btn-info btn-sm" })
+                    @Html.ActionLink("End Ride", "EndRide", "Rentals", new { rentalId = activeRental.RentalId }, new { @class = "btn btn-warning btn-sm" })
+                }
+                else
+                {
+                    <span class="text-muted">No Active Ride</span>
+                }
+            </div>
+
+            <!-- Availability -->
+            <div>
+                @if (c.CycleAvailabilities != null && c.CycleAvailabilities.Any())
+                {
+                    foreach (var slot in c.CycleAvailabilities.OrderBy(a => a.AvailableFrom))
+                    {
+                        var request = c.RentalRequests.FirstOrDefault(r => r.AvailabilityId == slot.AvailabilityId);
+                        <span class="status-badge">
+                            @slot.AvailableFrom.ToString("dd MMM hh:mm tt") - @slot.AvailableTo.ToString("hh:mm tt") :
+                            @if (!slot.IsBooked.GetValueOrDefault())
+                            {<span class="status-available">Available</span> }
+                            else if (request?.VendorApproved == null)
+                            { <span class="status-pending">Pending</span> }
+                            else if (request?.VendorApproved == false)
+                            { <span class="status-rejected">Rejected</span> }
+                            else if (request?.IsPaid != true)
+                            { <span class="status-approved">Approved</span> }
+                            else
+                            { <span class="status-paid">Paid</span>}
+                        </span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">No slots available</span>
+                }
+            </div>
+
+            <!-- Manage -->
+            <div class="cycle-actions">
+                @Html.ActionLink("Add Slot", "Add", "CycleAvailability", new { cycleId = c.CycleId }, new { @class = "btn btn-gradient btn-sm" })
+                @Html.ActionLink("Edit", "Edit", new { id = c.CycleId }, new { @class = "btn btn-gradient btn-sm" })
+
+                @*@using (Html.BeginForm("Delete", "Cycles", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@c.CycleId" />
+                    <button class="btn btn-danger btn-sm delete-cycle-btn" data-id="@c.CycleId">Delete</button>
+
+                }*@
+
+                <form action="/Cycles/ViewBookings" method="get" style="display:inline;">
+                    <input type="hidden" name="cycleId" value="@c.CycleId" />
+                    <button type="submit" class="btn btn-gradient btn-sm">Bookings</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+}
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.delete-cycle-btn').click(function() {
+                if (!confirm("Are you sure you want to delete this cycle?")) return;
+
+                var button = $(this);
+                var cycleId = button.data('id');
+                var token = $('input[name="__RequestVerificationToken"]').first().val();
+
+                $.ajax({
+                    url: '@Url.Action("DeleteAjax", "Cycles")',
+                    type: 'POST',
+                    data: {
+                        id: cycleId,
+                        __RequestVerificationToken: token
+                    },
+                    success: function(res) {
+                        if (res.success) {
+                            button.closest('.cycle-card').fadeOut(500, function() {
+                                $(this).remove();
+                            });
+                            alert(res.message);
+                        } else {
+                            alert("Error: " + res.message);
+                        }
+                    },
+                    error: function(err) {
+                        alert("Something went wrong!");
+                    }
+                });
+            });
+        });
+    </script>
+}

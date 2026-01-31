@@ -1,0 +1,34 @@
+﻿@model IEnumerable<Cycle_Project.Models.Rental>
+<h2>My Rentals</h2>
+
+<table class="table table-bordered">
+    <tr>
+        <th>Cycle</th>
+        <th>Slot</th>
+        <th>Total Amount</th>
+        <th>Status</th>
+        <th>Payment</th>
+        <th>Date</th>
+        <th>Action</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Cycle.CycleName</td>
+            <td>
+                @item.CycleAvailability.AvailableFrom.ToString("dd MMM yyyy hh:mm tt")
+                to @item.CycleAvailability.AvailableTo.ToString("dd MMM yyyy hh:mm tt")
+            </td>
+            <td>₹@item.TotalAmount</td>
+            <td>@item.Status</td>
+            <td>@item.PaymentStatus</td>
+            <td>@item.CreatedDate?.ToString("dd MMM yyyy hh:mm tt")</td>
+            <td>
+                @Html.ActionLink("Details", "Details", new { id = item.RentalId }, new { @class = "btn btn-info btn-sm" })
+                |
+                @Html.ActionLink("Cancel", "Delete", new { id = item.RentalId }, new { @class = "btn btn-danger btn-sm" })
+            </td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,145 @@
+﻿@using Cycle_Project.Models.ViewModels
+@model List<BookingViewModel>
+
+@{
+    ViewBag.Title = "View Bookings";
+    var now = DateTime.Now;
+
+    var totalFinal = Model.Sum(x => x.FinalPrice);
+    var totalPaid = Model.Sum(x => x.PaidAmount);
+    var totalStatus = totalPaid > totalFinal ? $"Refund: ₹{totalPaid - totalFinal:F2}" :
+                      totalPaid < totalFinal ? $"Extra Payment: ₹{totalFinal - totalPaid:F2}" :
+                      "Payment Complete";
+}
+
+
+<h5 class="text-white mb-3">
+    Total Final Price: ₹@totalFinal <br />
+    Total Paid: ₹@totalPaid <br />
+    Status: <span class="text-info">@totalStatus</span>
+</h5>
+
+<a href="@Url.Action("MyCycles","Cycles")" class="btn btn-dark mb-3">← Back</a>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-dark table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Slot</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Minutes</th>
+                    <th>Hours</th>
+                    <th>Final Price</th>
+                    <th>Paid Amount</th>
+                    <th>Vendor Status</th>
+                    <th>Payment Status</th>
+                    <th>Request Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var isOverdue = item.EndTime < now && item.IsPaid == false;
+                    <tr class="@(isOverdue ? "table-danger" : "")">
+                        <td>
+                            @item.AvailableFrom.ToString("dd MMM hh:mm tt")<br />
+                            to<br />
+                            @item.AvailableTo.ToString("hh:mm tt")
+                        </td>
+                        <td>@item.UserFullName</td>
+                        <td>@item.UserEmail</td>
+                        <td>@item.UserPhone</td>
+                        <td>@item.StartTime</td>
+                        <td>@item.EndTime</td>
+                        <td>@item.TotalMinutes</td>
+                        <td>@item.HoursUsed</td>
+                        <td>₹@item.FinalPrice</td>
+                        <td>₹@item.PaidAmount</td>
+
+                        <td>
+                            @if (item.VendorApproved == null)
+                            {
+                                <span class="badge bg-warning">Pending</span>
+                            }
+                            else if (item.VendorApproved == true)
+                            {
+                                <span class="badge bg-success">Approved</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Rejected</span>
+                            }
+                        </td>
+
+                        <td>
+                            @{
+                                string paymentStatus = item.PaidAmount > item.FinalPrice ?
+                                    $"Refund: ₹{item.PaidAmount - item.FinalPrice}" :
+                                    item.PaidAmount < item.FinalPrice ?
+                                    $"Extra Payment: ₹{item.FinalPrice - item.PaidAmount}" :
+                                    "Payment Complete";
+                            }
+                            <span class="badge @(paymentStatus.Contains("Refund") ? "bg-info"
+                                : paymentStatus.Contains("Extra Payment") ? "bg-warning"
+                                : "bg-success")">
+                                @paymentStatus
+                            </span>
+                        </td>
+
+                        <td>@item.RequestDate</td>
+
+                        <td>
+                            @if (item.VendorApproved == null)
+                            {
+                                <button class="btn btn-sm btn-success approve-btn" data-id="@item.RequestId">Approve</button>
+                                <button class="btn btn-sm btn-danger reject-btn" data-id="@item.RequestId">Reject</button>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Action Done</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-dark text-center">
+        No bookings found for this cycle.
+    </div>
+}
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+    $(document).ready(function () {
+        // Approve booking
+        $('.approve-btn').click(function () {
+            var requestId = $(this).data('id');
+            $.post('@Url.Action("ApproveBookingAjax", "Cycles")', { requestId: requestId }, function (res) {
+                if (res.success) location.reload();
+                else alert(res.message);
+            });
+        });
+
+        // Reject booking
+        $('.reject-btn').click(function () {
+            var requestId = $(this).data('id');
+            $.post('@Url.Action("RejectBookingAjax", "Cycles")', { requestId: requestId }, function (res) {
+                if (res.success) location.reload();
+                else alert(res.message);
+            });
+        });
+    });
+    </script>
+}
